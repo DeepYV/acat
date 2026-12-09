@@ -1,40 +1,39 @@
 # acat
 
-An e-commerce layer that connects shopper searches and AI shopping prompts to catalogue repairs, verifies live search results and tracks conversions and attributed sales.
+acat finds products missing from search, flags misleading AI recommendations, and helps stores fix catalogue errors and catch them when they return.
 
-**Project status** — Implementation plan. Start with [#1](https://github.com/DeepYV/acat/issues/1). Track release readiness in [#46](https://github.com/DeepYV/acat/issues/46). An open checklist item still needs verification.
+**Implementation plan** · [Release checklist](https://github.com/DeepYV/acat/issues/46) · [All issues](https://github.com/DeepYV/acat/issues)
 
-## How it works
+Start with Shopify, one external search engine and one connected shopping assistant. The five features below define the MVP. Track verified progress in [#46](https://github.com/DeepYV/acat/issues/46).
 
-Merchants connect their store once and authorize their search or assistant provider when needed. Background workers sync product changes, collect permitted events and match searches to products and orders. The store continues serving search and checkout independently.
+## Five core features
 
-For example, a monitor description may confirm 4K while its resolution filter field is empty. The system checks the exact model and filter mapping, proposes the correction and shows its source. A merchant approves the edit before publication. The system then repeats the same live filter and checks whether that monitor appears.
-
-## Required Shopify MVP
-
-| Feature | Release check | Issues |
+| Feature | What the merchant sees | Implementation |
 | --- | --- | --- |
-| Automatic catalogue synchronization | Install without files. Change inventory and delete an item. Confirm a missed event is repaired within 24 hours. | [#8](https://github.com/DeepYV/acat/issues/8)–[#13](https://github.com/DeepYV/acat/issues/13) |
-| Traditional and conversational search analytics | Run one keyword and one third-party prompt journey for the same visitor. Show both channels, one combined shopper and correct conversion denominators. | [#14](https://github.com/DeepYV/acat/issues/14)–[#18](https://github.com/DeepYV/acat/issues/18), [#21](https://github.com/DeepYV/acat/issues/21), [#22](https://github.com/DeepYV/acat/issues/22) |
-| Identify missing product attributes | Find an eligible monitor missing a mapped resolution. Explain why stock and mapping failures are excluded. | [#23](https://github.com/DeepYV/acat/issues/23)–[#26](https://github.com/DeepYV/acat/issues/26) |
-| Evidence-backed AI catalogue repair | Produce a typed 4K proposal with a verifiable exact-variant quote. Reject contradictory or invented evidence. | [#27](https://github.com/DeepYV/acat/issues/27), [#28](https://github.com/DeepYV/acat/issues/28) |
-| Merchant approval and publishing | Approve and publish separately, confirm readback, reject stale edits and demonstrate guarded rollback. | [#3](https://github.com/DeepYV/acat/issues/3), [#28](https://github.com/DeepYV/acat/issues/28)–[#30](https://github.com/DeepYV/acat/issues/30), [#33](https://github.com/DeepYV/acat/issues/33), [#44](https://github.com/DeepYV/acat/issues/44) |
-| Live search replay and regression testing | Show the exact SKU entering the live top ten. Remove it on staging and confirm the scheduled alert and rollout pause. | [#24](https://github.com/DeepYV/acat/issues/24), [#30](https://github.com/DeepYV/acat/issues/30)–[#34](https://github.com/DeepYV/acat/issues/34), [#45](https://github.com/DeepYV/acat/issues/45) |
-| Search-to-revenue attribution | Link a paid order to one eligible click, reconcile a partial refund once and show unmatched orders. Keep incremental lift unavailable. | [#18](https://github.com/DeepYV/acat/issues/18)–[#22](https://github.com/DeepYV/acat/issues/22), [#34](https://github.com/DeepYV/acat/issues/34) |
+| [#68](https://github.com/DeepYV/acat/issues/68) Compare product data | Where the same variant differs across the store, search index and assistant feed. Show evidence and flag data we cannot inspect. | [#73](https://github.com/DeepYV/acat/issues/73), [#74](https://github.com/DeepYV/acat/issues/74) |
+| [#69](https://github.com/DeepYV/acat/issues/69) Find missing products | Which eligible products a shopper should have seen, which results we checked and why each product qualifies. | [#75](https://github.com/DeepYV/acat/issues/75) |
+| [#70](https://github.com/DeepYV/acat/issues/70) Check AI recommendations | Which suggestions violate a shopper’s price, size, availability or other explicit requirements. Keep uncertain claims separate. | [#76](https://github.com/DeepYV/acat/issues/76) |
+| [#71](https://github.com/DeepYV/acat/issues/71) Repair and verify | Which system needs a change, who approved it and whether the product appeared when we repeated the request on each affected channel. | [#77](https://github.com/DeepYV/acat/issues/77) |
+| [#72](https://github.com/DeepYV/acat/issues/72) Catch recurring failures | When a previously fixed problem returns, what changed since the last successful check and who should investigate. | [#78](https://github.com/DeepYV/acat/issues/78) |
 
-## Engineering plan
+## Example
 
-Use React for merchant review, Go for APIs and workers, PostgreSQL with sqlc for store-scoped records, Temporal for durable jobs and object storage for versioned evidence. Keep commerce, search, tracking and publishing connectors independent.
+A shopper asks for a 4K monitor under ₹25,000. The store has one in stock. The search filter misses it, and the assistant recommends a ₹32,000 model.
 
-- [#1](https://github.com/DeepYV/acat/issues/1)–[#7](https://github.com/DeepYV/acat/issues/7) establish the foundation.
-- [#8](https://github.com/DeepYV/acat/issues/8)–[#34](https://github.com/DeepYV/acat/issues/34) implement the Shopify workflows. Include the merchant screens in [#44](https://github.com/DeepYV/acat/issues/44) and [#45](https://github.com/DeepYV/acat/issues/45).
-- Run [#35](https://github.com/DeepYV/acat/issues/35) and close [#46](https://github.com/DeepYV/acat/issues/46) only after all seven checks pass.
-- Extend to WooCommerce in [#36](https://github.com/DeepYV/acat/issues/36)–[#39](https://github.com/DeepYV/acat/issues/39) and custom stores in [#40](https://github.com/DeepYV/acat/issues/40)–[#43](https://github.com/DeepYV/acat/issues/43).
+acat checks the exact variants and finds that the store has the correct resolution but the search index is missing it. It flags the assistant’s budget violation separately. The merchant can route the mapping fix to the integration owner and repeat both checks. If search recovers but the assistant still exceeds the budget, the issue stays partially resolved. A later feed update that breaks the filter reopens the original finding.
 
-## Reporting limits
+## Build order
 
-Only authorized on-site assistant events expose prompt text. External AI referrals are a separate acquisition source. Show missing data as unavailable. Count each attributed order once. A controlled experiment is required to estimate incremental revenue.
+1. **Prove access early.** Run [#73](https://github.com/DeepYV/acat/issues/73) alongside the foundation in [#1](https://github.com/DeepYV/acat/issues/1)–[#7](https://github.com/DeepYV/acat/issues/7). Record exactly which provider data can be read, changed and replayed. Missing access means unknown.
+2. **Start read-only.** Sync automatically ([#8](https://github.com/DeepYV/acat/issues/8)–[#13](https://github.com/DeepYV/acat/issues/13)). Capture permitted requests ([#14](https://github.com/DeepYV/acat/issues/14)–[#18](https://github.com/DeepYV/acat/issues/18)) and establish field ownership and live baselines ([#23](https://github.com/DeepYV/acat/issues/23)–[#26](https://github.com/DeepYV/acat/issues/26)). Build [#74](https://github.com/DeepYV/acat/issues/74)–[#76](https://github.com/DeepYV/acat/issues/76) against merchant-reviewed examples.
+3. **Publish safely.** Reuse evidence, approval, conflict protection and rollback ([#27](https://github.com/DeepYV/acat/issues/27)–[#33](https://github.com/DeepYV/acat/issues/33), [#44](https://github.com/DeepYV/acat/issues/44), [#45](https://github.com/DeepYV/acat/issues/45)). Build [#77](https://github.com/DeepYV/acat/issues/77) and [#78](https://github.com/DeepYV/acat/issues/78). Provide a manual task when a safe write is unavailable.
+4. **Verify on a real configuration.** Run [#35](https://github.com/DeepYV/acat/issues/35), attach evidence to [#46](https://github.com/DeepYV/acat/issues/46) and publish the supported provider combination. Extend to WooCommerce ([#36](https://github.com/DeepYV/acat/issues/36)–[#39](https://github.com/DeepYV/acat/issues/39)) and custom stores ([#40](https://github.com/DeepYV/acat/issues/40)–[#43](https://github.com/DeepYV/acat/issues/43)) after the Shopify checks pass.
 
+## Supporting analytics
+
+Search demand and coverage ([#21](https://github.com/DeepYV/acat/issues/21), [#22](https://github.com/DeepYV/acat/issues/22), [#34](https://github.com/DeepYV/acat/issues/34)) help merchants prioritize problems. Order and refund tracking ([#19](https://github.com/DeepYV/acat/issues/19), [#20](https://github.com/DeepYV/acat/issues/20)) is optional. The five features work without order access. When enabled, count each attributed order once. Historical sales do not establish the revenue caused by a fix.
+
+Only authorized integrations expose shopper prompts. An external AI referral cannot reveal the private conversation. Keep results outside the inspected window distinct from confirmed index omissions.
 
 ## Merchant access and onboarding
 
@@ -63,7 +62,7 @@ Shorter required limits take precedence. Distinguish logout, store disconnect, s
 
 ## Delivery dependencies
 
-Use issue dependencies alongside the original feature list. New issue numbers do not imply later priority. The release decision lives in [#46](https://github.com/DeepYV/acat/issues/46).
+Use issue dependencies alongside the five core features. New issue numbers do not imply later priority. The release decision lives in [#46](https://github.com/DeepYV/acat/issues/46).
 
 | Stage | Required work |
 | --- | --- |
